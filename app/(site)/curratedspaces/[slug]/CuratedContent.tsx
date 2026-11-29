@@ -1,4 +1,5 @@
 import ProjectCarousel from "../../projects/ProjectCarousel";
+import { MEDIA_FALLBACKS } from "@/lib/projects/media";
 import ProjectCta from "../../projects/ProjectCta";
 import ProjectFooter from "../../projects/ProjectFooter";
 import ProjectHero from "../../projects/ProjectHero";
@@ -45,7 +46,7 @@ export default function CuratedContent({
           body="The project focuses on creating a seamless journey, where every detail supports both patient comfort and operational clarity."
         />
       </section>
-      <ProjectCarousel />
+      <ProjectCarousel slides={MEDIA_FALLBACKS.carousel} />
       <ProjectCta />
       <ProjectOther
         items={related}

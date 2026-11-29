@@ -3,6 +3,9 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { Toaster } from "@/components/ui/sonner";
 import Image from "next/image";
 import { SITE } from "../site";
+import { isAdmin } from "@/lib/auth";
+import { logoutAction } from "./login/actions";
+import { LogOut } from "lucide-react";
 import "./admin.css";
 
 // Admin is its own root layout, so it inherits nothing from the site one — including
@@ -22,15 +25,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Signed out = only the login page gets through proxy.ts; render it without the sidebar.
+  const authed = await isAdmin();
+
   return (
     <html lang="en">
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <div className="flex min-h-screen">
+        {!authed ? children : <div className="flex min-h-screen">
           <aside className="flex w-56 shrink-0 flex-col border-r bg-sidebar">
             <div className="flex items-center gap-3 border-b px-5 py-4">
               <Image src="/logo-rtrx.png" alt="Retrux" width={101} height={82} className="h-8 w-auto" priority />
@@ -40,9 +46,18 @@ export default function AdminLayout({
               </div>
             </div>
             <AdminNav />
+            <form action={logoutAction} className="mt-auto border-t p-3">
+              <button
+                type="submit"
+                className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              >
+                <LogOut className="size-4" />
+                Sign out
+              </button>
+            </form>
           </aside>
           <main className="min-w-0 flex-1">{children}</main>
-        </div>
+        </div>}
         <Toaster />
       </body>
     </html>

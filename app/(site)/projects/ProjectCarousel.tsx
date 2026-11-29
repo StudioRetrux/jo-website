@@ -7,16 +7,7 @@ import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { useCursor } from "../contexts/CursorContext";
 import styles from "./[slug]/projectDetail.module.css";
 
-// ponytail: stand-ins from public/ until the CMS carries a gallery.
-const SLIDES = [
-  "/homeresortbatu1.webp",
-  "/homeresortbatu2.webp",
-  "/Resort Room 1.webp",
-  "/Resort Room 2.webp",
-  "/Savart Denpasar 1.webp",
-];
-
-export default function ProjectCarousel() {
+export default function ProjectCarousel({ slides }: { slides: string[] }) {
   const { setMode } = useCursor();
   const [emblaRef] = useEmblaCarousel(
     { loop: true, align: "center", dragFree: true },
@@ -35,7 +26,7 @@ export default function ProjectCarousel() {
       onMouseLeave={() => setMode("default")}
     >
       <div className={styles.carouselTrack}>
-        {SLIDES.map((src, i) => (
+        {slides.map((src, i) => (
           <div className={styles.carouselSlide} key={`${src}-${i}`}>
             {/* the slide carries the gap as padding, so the image needs its own box to
                 fill — `inset: 0` resolves against the padding box, not the content box */}

@@ -4,6 +4,8 @@ import { ProjectOverlayProvider } from "./projects/ProjectOverlay";
 import { CursorProvider } from "./contexts/CursorContext";
 import { SectionProvider } from "./contexts/SectionContext";
 import { PageNavProvider } from "./contexts/PageNavContext";
+import { MegaMenuImagesProvider } from "./contexts/MegaMenuContext";
+import { DEFAULT_MENU_IMAGES, getMegaMenuConfig, resolveMenuImages } from "@/lib/megamenu";
 import { Albert_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { baseMetadata, baseViewport } from "../site";
 import "./globals.css";
@@ -31,11 +33,14 @@ const geistMono = Geist_Mono({
 export const metadata = baseMetadata;
 export const viewport = baseViewport;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Never let a DB hiccup (or a DB-less build of /_not-found) take the whole site down.
+  const menuImages = await getMegaMenuConfig().then(resolveMenuImages, () => DEFAULT_MENU_IMAGES);
+
   return (
     <html
       lang="en"
@@ -47,8 +52,10 @@ export default function RootLayout({
             <PageNavProvider>
               <LoadBarProvider>
                 <ProjectOverlayProvider>
-                  <Cursor />
-                  {children}
+                  <MegaMenuImagesProvider images={menuImages}>
+                    <Cursor />
+                    {children}
+                  </MegaMenuImagesProvider>
                 </ProjectOverlayProvider>
               </LoadBarProvider>
             </PageNavProvider>

@@ -3,6 +3,7 @@ import type { Prisma, Project as ProjectRow } from "@/lib/generated/prisma/clien
 import { createStarterProject, slugifyProjectTitle } from "./defaults";
 import type { CreateProjectInput, ProjectUpdateInput } from "./schema";
 import type { ImageAsset, Project, ProjectSection, WorkItem } from "./types";
+import type { ProjectMedia } from "./media";
 
 function serializeProject(row: ProjectRow): Project {
   return {
@@ -16,6 +17,7 @@ function serializeProject(row: ProjectRow): Project {
     year: row.year,
     category: row.category,
     sections: row.sections as ProjectSection[],
+    media: (row.media as ProjectMedia | null) ?? {},
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -155,6 +157,7 @@ export async function updateProject(
       thumbnail: input.thumbnail as Prisma.InputJsonValue,
       hoverImage: input.hoverImage as Prisma.InputJsonValue | undefined,
       sections: input.sections as unknown as Prisma.InputJsonValue,
+      media: input.media as Prisma.InputJsonValue,
     },
   });
 

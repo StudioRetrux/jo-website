@@ -6,20 +6,20 @@ import { createPortal } from "react-dom";
 import MegaMenuText from "./MegaMenuText";
 import styles from "./megamenu.module.css";
 import headerStyles from "../home/home.module.css";
+import { useMegaMenuImages } from "../contexts/MegaMenuContext";
+import { MENU_ITEMS } from "@/lib/megamenu-shared";
 type Props = { open: boolean; onClose: () => void; onNavigate?: (item: string) => void };
 
 const EASE = "700ms cubic-bezier(0.9, 0, 0.5, 1)";
 /** How long the panel takes to clip away. */
 export const MEGAMENU_CLOSE_MS = 700;
 const FADE_UP_OPEN = "opacity 900ms cubic-bezier(0.4, 0, 0.2, 1) 450ms, transform 900ms cubic-bezier(0.4, 0, 0.2, 1) 450ms";
-const MENU_ITEMS = ["Home", "Work", "About", "Curated Spaces", "Contact"];
 const MENU_PATHS: Record<string, string> = { Home: "/", Work: "/works", About: "/about", "Curated Spaces": "/curratedspaces", Contact: "/contact" };
-const DEFAULT_MENU_IMAGE = "/preload4ld.webp";
-const MENU_IMAGES = ["/preload2.webp", "/preload1.webp", "/profilepic.webp", "/preload3.webp", "/preload4.webp"];
 const THUMB_TRANSITION_MS = 600;
 const THUMB_SWITCH_CLOSE_MS = 320;
 
 export default function MegaMenu({ open, onClose, onNavigate }: Props) {
+  const images = useMegaMenuImages();
   const [phase, setPhase] = useState<"closed" | "pre-open" | "open">("closed");
   const [activeIndex, setActiveIndex] = useState(-1);
   const [hoveredIndex, setHoveredIndex] = useState(-1);
@@ -209,12 +209,12 @@ export default function MegaMenu({ open, onClose, onNavigate }: Props) {
         </div>
         <div className={styles.megaMenuRight} style={fadeUp}>
           <div className={styles.megaMenuThumb}>
-            <Image className={styles.megaMenuThumbImage} src={DEFAULT_MENU_IMAGE} alt="" fill sizes="50vw" />
+            <Image className={styles.megaMenuThumbImage} src={images.default} alt="" fill sizes="50vw" />
             {activeIndex >= 0 && (
               <Image
-                key={MENU_IMAGES[activeIndex]}
+                key={images[MENU_ITEMS[activeIndex]]}
                 className={styles.megaMenuThumbImageReveal}
-                src={MENU_IMAGES[activeIndex]}
+                src={images[MENU_ITEMS[activeIndex]]}
                 alt=""
                 fill
                 sizes="50vw"

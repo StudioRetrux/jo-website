@@ -6,13 +6,9 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./[slug]/projectDetail.module.css";
 
-// ponytail: stand-in pair until the CMS carries before/after imagery.
-const BEFORE = "/Resort Room 1.webp";
-const AFTER = "/Resort Room 2.webp";
-
 const STEP = 5;
 
-export default function ProjectCompare() {
+export default function ProjectCompare({ before, after }: { before: string; after: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(50);
 
@@ -50,11 +46,11 @@ export default function ProjectCompare() {
           if (event.key === "ArrowRight") setPos((v) => Math.min(100, v + STEP));
         }}
       >
-        <Image src={AFTER} alt="After" fill sizes="100vw" draggable={false} className={styles.compareImage} />
+        <Image src={after} alt="After" fill sizes="100vw" draggable={false} className={styles.compareImage} />
         {/* clip the wrapper, not the image — the image stays pinned and gets revealed
             rather than squashing as the handle moves */}
         <div className={styles.compareClip}>
-          <Image src={BEFORE} alt="Before" fill sizes="100vw" draggable={false} className={styles.compareImage} />
+          <Image src={before} alt="Before" fill sizes="100vw" draggable={false} className={styles.compareImage} />
         </div>
         <ProjectText as="span" type="chars" className={`${styles.compareLabel} ${styles.compareLabelBefore}`}>Before</ProjectText>
         <ProjectText as="span" type="chars" className={`${styles.compareLabel} ${styles.compareLabelAfter}`}>After</ProjectText>

@@ -2,6 +2,8 @@
 // filters, even before a category has any work in it
 export const WORK_CATEGORIES = ["Healthcare", "Hospitality", "Residential", "Retail"];
 
+import type { ProjectMedia } from "./media";
+
 export type ImageAsset = {
   url: string;
   alt: string;
@@ -88,6 +90,7 @@ export type Project = {
   year: string;
   category: string;
   sections: ProjectSection[];
+  media: ProjectMedia;
   createdAt: string;
   updatedAt: string;
 };

@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { imageUrlSchema } from "@/lib/image-url";
+import { projectMediaSchema } from "./media";
 
 const imageAssetSchema = z.object({
-  url: z.string().url(),
+  url: imageUrlSchema,
   alt: z.string().min(1),
 });
 
@@ -103,6 +105,7 @@ export const projectUpdateSchema = z.object({
   year: z.string().min(1),
   category: z.string().min(1),
   sections: z.array(projectSectionSchema),
+  media: projectMediaSchema,
 });
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 import {
   curatedSpacesConfigSchema,
   updateCuratedSpacesConfig,
@@ -13,6 +14,7 @@ type ActionResult = {
 };
 
 export async function saveCuratedSpacesAction(config: CuratedSpacesConfig): Promise<ActionResult> {
+  await requireAdmin();
   const parsed = curatedSpacesConfigSchema.safeParse(config);
 
   if (!parsed.success) {

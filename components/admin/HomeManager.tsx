@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageField } from "@/components/admin/ImageField";
 import { resolveHomeSlide, type HomeConfig, type HomeSlide } from "@/lib/projects/home-shared";
 import type { Project } from "@/lib/projects/types";
 
@@ -241,18 +242,22 @@ export function HomeManager({ config, projects }: Props) {
                     value={slide.heading ?? ""}
                     onChange={(value) => setOverride(index, "heading", value)}
                   />
-                  <OverrideField
-                    label="Background image override"
-                    placeholder={project.thumbnail.url}
-                    value={slide.image ?? ""}
-                    onChange={(value) => setOverride(index, "image", value)}
-                  />
-                  <OverrideField
-                    label="Thumbnail override"
-                    placeholder={project.hoverImage?.url ?? project.thumbnail.url}
-                    value={slide.thumbnail ?? ""}
-                    onChange={(value) => setOverride(index, "thumbnail", value)}
-                  />
+                  <div className="col-span-2">
+                    <ImageField
+                      label="Background image override"
+                      placeholder={project.thumbnail.url}
+                      value={slide.image ?? ""}
+                      onChange={(value) => setOverride(index, "image", value)}
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <ImageField
+                      label="Thumbnail override"
+                      placeholder={project.hoverImage?.url ?? project.thumbnail.url}
+                      value={slide.thumbnail ?? ""}
+                      onChange={(value) => setOverride(index, "thumbnail", value)}
+                    />
+                  </div>
                   <div className="col-span-2">
                     <OverrideField
                       label="Description override — line breaks split lines"

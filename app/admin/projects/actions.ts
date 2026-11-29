@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import {
   createProject,
@@ -18,6 +19,7 @@ type ActionResult = {
 };
 
 export async function createProjectAction(formData: FormData) {
+  await requireAdmin();
   const parsed = createProjectSchema.safeParse({
     title: formData.get("title"),
     slug: formData.get("slug"),
@@ -37,6 +39,7 @@ export async function updateProjectAction(
   id: string,
   input: ProjectUpdateInput,
 ): Promise<ActionResult> {
+  await requireAdmin();
   const parsed = projectUpdateSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -77,6 +80,7 @@ export async function updateProjectAction(
 }
 
 export async function deleteProjectAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
   const deleted = await deleteProject(id);
 
   if (!deleted) {
@@ -93,6 +97,7 @@ export async function setPublishedAction(
   id: string,
   published: boolean,
 ): Promise<ActionResult> {
+  await requireAdmin();
   const project = await setProjectPublished(id, published);
 
   if (!project) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { updateProjectAction } from "@/app/admin/projects/actions";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageField } from "@/components/admin/ImageField";
+import { MEDIA_FALLBACKS, type ProjectMedia } from "@/lib/projects/media";
 import { slugifyProjectTitle } from "@/lib/projects/defaults";
 import type { ProjectUpdateInput } from "@/lib/projects/schema";
 import type { ImageAsset, Project } from "@/lib/projects/types";
@@ -34,6 +36,7 @@ function createProjectDraft(project: Project): BaseDraft {
     category: project.category,
     // Detail-page sections aren't editable yet — passed through untouched on save.
     sections: project.sections,
+    media: project.media,
   };
 }
 
@@ -73,6 +76,19 @@ export function ProjectEditor({ project }: { project: Project }) {
     }));
   }
 
+  function setMedia(patch: Partial<ProjectMedia>) {
+    setDraft((current) => ({ ...current, media: { ...current.media, ...patch } }));
+  }
+
+  /** Set one slot of a fixed-length list (gallery, progress), keeping the others. */
+  function setMediaSlot(key: "gallery" | "progress", index: number, url: string) {
+    const next = [0, 1, 2].map((i) => draft.media[key]?.[i] ?? "");
+    next[index] = url;
+    setMedia({ [key]: next });
+  }
+
+  const carousel = draft.media.carousel ?? [];
+
   function syncSlugWithTitle(title: string) {
     setDraft((current) => ({
       ...current,
@@ -85,6 +101,7 @@ export function ProjectEditor({ project }: { project: Project }) {
     startSaving(async () => {
       const result = await updateProjectAction(project.id, {
         ...draft,
+        media: { ...draft.media, carousel: carousel.filter(Boolean) },
         hoverImage: hoverImage.url
           ? { url: hoverImage.url, alt: hoverImage.alt || draft.title }
           : undefined,
@@ -187,29 +204,22 @@ export function ProjectEditor({ project }: { project: Project }) {
           <CardTitle className="text-sm">Images</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Field label="Thumbnail URL — default state in works grid + home bg">
-            <Input
-              value={draft.thumbnail.url}
-              onChange={(event) => setThumbnail({ url: event.target.value })}
-            />
-          </Field>
+          <ImageField
+            label="Thumbnail — works grid, home bg, detail hero"
+            value={draft.thumbnail.url}
+            onChange={(url) => setThumbnail({ url })}
+          />
           <Field label="Thumbnail alt">
             <Input
               value={draft.thumbnail.alt}
               onChange={(event) => setThumbnail({ alt: event.target.value })}
             />
           </Field>
-          <Field label="Hover image URL — swap on hover (optional)">
-            <Input
-              value={hoverImage.url}
-              onChange={(event) =>
-                setHoverImage((current) => ({
-                  ...current,
-                  url: event.target.value,
-                }))
-              }
-            />
-          </Field>
+          <ImageField
+            label="Hover image — swap on hover (optional)"
+            value={hoverImage.url}
+            onChange={(url) => setHoverImage((current) => ({ ...current, url }))}
+          />
           <Field label="Hover image alt">
             <Input
               value={hoverImage.alt}
@@ -221,31 +231,94 @@ export function ProjectEditor({ project }: { project: Project }) {
               }
             />
           </Field>
-          {draft.thumbnail.url ? (
-            <div className="flex gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={draft.thumbnail.url}
-                alt={draft.thumbnail.alt}
-                className="h-24 w-36 rounded-md border object-cover"
-              />
-              {hoverImage.url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={hoverImage.url}
-                  alt={hoverImage.alt}
-                  className="h-24 w-36 rounded-md border object-cover"
-                />
-              ) : null}
-            </div>
-          ) : null}
         </CardContent>
       </Card>
 
-      <p className="text-xs text-muted-foreground">
-        Detail-page section builder comes later — existing sections are kept
-        as-is when saving.
-      </p>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Detail page images</CardTitle>
+          <p className="text-xs text-muted-foreground">
+            Empty = the faded default shown in each preview.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {[0, 1, 2].map((i) => (
+            <ImageField
+              key={`gallery-${i}`}
+              label={`About gallery ${i + 1}`}
+              value={draft.media.gallery?.[i] ?? ""}
+              placeholder={draft.thumbnail.url}
+              onChange={(url) => setMediaSlot("gallery", i, url)}
+            />
+          ))}
+          <ImageField
+            label="Statement (full-bleed)"
+            value={draft.media.statement ?? ""}
+            placeholder={draft.thumbnail.url}
+            onChange={(url) => setMedia({ statement: url })}
+          />
+          {MEDIA_FALLBACKS.progress.map((fallback, i) => (
+            <ImageField
+              key={`progress-${i}`}
+              label={`Progress step ${i + 1}`}
+              value={draft.media.progress?.[i] ?? ""}
+              placeholder={fallback}
+              onChange={(url) => setMediaSlot("progress", i, url)}
+            />
+          ))}
+          <ImageField
+            label="Compare — before"
+            value={draft.media.compareBefore ?? ""}
+            placeholder={MEDIA_FALLBACKS.compareBefore}
+            onChange={(url) => setMedia({ compareBefore: url })}
+          />
+          <ImageField
+            label="Compare — after"
+            value={draft.media.compareAfter ?? ""}
+            placeholder={MEDIA_FALLBACKS.compareAfter}
+            onChange={(url) => setMedia({ compareAfter: url })}
+          />
+
+          <div className="space-y-3 rounded-md border p-3">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs text-muted-foreground">
+                Carousel {carousel.length === 0 ? "— using default images" : `(${carousel.length})`}
+              </Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setMedia({ carousel: [...carousel, ""] })}
+              >
+                <Plus className="size-4" />
+                Add image
+              </Button>
+            </div>
+            {carousel.map((url, i) => (
+              <div key={i} className="flex items-end gap-2">
+                <div className="min-w-0 flex-1">
+                  <ImageField
+                    label={`Slide ${i + 1}`}
+                    value={url}
+                    onChange={(next) =>
+                      setMedia({ carousel: carousel.map((u, j) => (j === i ? next : u)) })
+                    }
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Remove slide ${i + 1}`}
+                  onClick={() => setMedia({ carousel: carousel.filter((_, j) => j !== i) })}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

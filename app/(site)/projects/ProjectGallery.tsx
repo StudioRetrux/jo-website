@@ -18,11 +18,11 @@ const GALLERY = [
 const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 const REVEAL_MS = 800;
 
-export default function ProjectGallery({ src, alt }: { src: string; alt: string }) {
+export default function ProjectGallery({ images, alt }: { images: string[]; alt: string }) {
   return (
     <div className={styles.aboutGallery}>
       {GALLERY.map((pos, i) => (
-        <GalleryItem key={i} src={src} alt={alt} pos={pos} />
+        <GalleryItem key={i} src={images[i]} alt={alt} pos={pos} />
       ))}
     </div>
   );

@@ -12,7 +12,7 @@ import styles from "./projectProgressMobile.module.css";
  * Deliberately NOT the desktop version. That one pairs a sticky step list with a
  * scrolling column of blocks, and the whole interaction needs two columns to exist.
  */
-export default function ProjectProgressMobile() {
+export default function ProjectProgressMobile({ images }: { images: string[] }) {
   const [open, setOpen] = useState(0);
 
   return (
@@ -41,7 +41,7 @@ export default function ProjectProgressMobile() {
             <div className={`${styles.panelWrap} ${i === open ? styles.panelWrapOpen : ""}`}>
               <div className={styles.panel}>
                 <div className={styles.image}>
-                  <Image src={step.image} alt={step.title} fill sizes="100vw" />
+                  <Image src={images[i]} alt={step.title} fill sizes="100vw" />
                 </div>
                 <ProjectText duration={SLOW} as="p" className={styles.caption}>{step.caption}</ProjectText>
               </div>

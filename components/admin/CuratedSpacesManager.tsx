@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ImageField } from "@/components/admin/ImageField";
 import type { CuratedSpaceItem } from "@/lib/projects/curated-shared";
 
 type Props = {
@@ -139,7 +140,7 @@ export function CuratedSpacesManager({ items: initialItems }: Props) {
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 <div className="col-span-2 md:col-span-3">
-                  <Field label="Image URL" value={item.src} onChange={(value) => setField(index, "src", value)} />
+                  <ImageField label="Image" value={item.src} onChange={(value) => setField(index, "src", value)} />
                 </div>
                 <Field label="Title" value={item.title} onChange={(value) => setField(index, "title", value)} />
                 <Field label="Category" value={item.category} onChange={(value) => setField(index, "category", value)} />

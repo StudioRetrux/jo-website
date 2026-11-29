@@ -19,6 +19,8 @@ model Project {
   subtitle   String
   thumbnail  Json
   hoverImage Json?
+  // Detail-page imagery (gallery, statement, progress, compare, carousel); empty = fallbacks.
+  media      Json     @default("{}")
   published  Boolean  @default(false)
   year       String
   category   String
@@ -37,4 +39,10 @@ model HomeConfig {
 model CuratedSpacesConfig {
   id    Int  @id @default(1)
   items Json @default("[]")
+}
+
+// Single-row table: megamenu hover images (id always 1). Missing keys = built-in default.
+model MegaMenuConfig {
+  id     Int  @id @default(1)
+  images Json @default("{}")
 }

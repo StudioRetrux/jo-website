@@ -1,16 +1,15 @@
 import ProjectText from "./ProjectText";
 import ParallaxImage from "./ParallaxImage";
 import { SIZES } from "../assets";
-import type { Project } from "@/lib/projects/types";
 import styles from "./[slug]/projectDetail.module.css";
 
 // ponytail: fixed copy like the hero and about — one line to swap for CMS props later.
-export default function ProjectStatement({ project }: { project: Project }) {
+export default function ProjectStatement({ image, alt }: { image: string; alt: string }) {
   return (
     <section className={styles.statement}>
       <ParallaxImage
-        src={project.thumbnail.url}
-        alt={project.thumbnail.alt}
+        src={image}
+        alt={alt}
         sizes={SIZES.full}
         className={styles.statementImage}
       />
